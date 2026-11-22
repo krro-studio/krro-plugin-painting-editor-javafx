@@ -63,11 +63,6 @@
 
     ;; 更新 on-event 的动态绑定——kernel 的 on-event 闭包从这里读
     (reset! ctx-ref {:canvas-id canvas-id :frame frame})
-    ;; 画布状态绑定画布组件，不允许重复打开画布组件。不同画布不同创建
-    ;; 这个怎么限制呢，需要统一入口，不能报错
-    ;; 用户试图调用 active-painting-canvas-mode=>失败，窗口已经打开
-
-    (store/reg-canvas-store canvas-id)
     (hook/add-hook! :krro.painting/render-canvas-hook on-render-canvas)
 
     (rf/dispatch store/app-id  [:tool/select-tool canvas-id :brush])
@@ -82,7 +77,6 @@
     ;; 清理函数
     (fn []
       (hook/remove-hook! :krro.painting/render-canvas-hook on-render-canvas)
-      (store/unreg-canvas-store canvas-id)
       (frame/set-param! frame :krro.painting/overlay-graph-context nil)
       (reset! ctx-ref {:canvas-id nil :frame nil}))))
 
