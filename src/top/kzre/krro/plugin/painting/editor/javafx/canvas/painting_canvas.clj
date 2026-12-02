@@ -11,23 +11,22 @@
      canvas-id / frame / hook / store —— props 级。init-fn 注册，
      cleanup 释放。canvas-id 变化时旧会话先清理，再以新 props 重建。"
   (:require
-    [top.kzre.krro.canvas.vector.core]
-    [top.kzre.krro.core.frame :as frame]
-    [top.kzre.krro.core.hook :as hook]
-    [top.kzre.krro.core.reframe.core :as rf]
-    [top.kzre.krro.plugin.painting.core.changes.viewport :as viewport]
-    [top.kzre.krro.plugin.painting.core.core]
-    [top.kzre.krro.plugin.painting.core.ops.layer :as layer]
-    [top.kzre.krro.plugin.painting.core.project.canvas :as pc]
-    [top.kzre.krro.plugin.painting.core.project.core]
-    [top.kzre.krro.plugin.painting.core.state :as state]
-    [top.kzre.krro.plugin.painting.core.store :as store]
-    [top.kzre.krro.plugin.painting.core.viewport :as vp]
-    [top.kzre.krro.plugin.painting.editor.javafx.canvas.protocol :as proto]
-    [top.kzre.krro.plugin.painting.editor.javafx.graph :as graph]
-    [top.kzre.krro.ui.javafx.core :refer [make-component]])
+   [top.kzre.krro.canvas.vector.core]
+   [top.kzre.krro.core.frame :as frame]
+   [top.kzre.krro.core.hook :as hook]
+   [top.kzre.krro.core.reframe.core :as rf]
+   [top.kzre.krro.plugin.painting.core.changes.viewport :as viewport]
+   [top.kzre.krro.plugin.painting.core.core]
+   [top.kzre.krro.plugin.painting.core.ops.layer :as layer]
+   [top.kzre.krro.plugin.painting.core.project.canvas :as pc]
+   [top.kzre.krro.plugin.painting.core.project.core]
+   [top.kzre.krro.plugin.painting.core.store :as store]
+   [top.kzre.krro.plugin.painting.core.viewport :as vp]
+   [top.kzre.krro.plugin.painting.editor.javafx.canvas.protocol :as proto]
+   [top.kzre.krro.plugin.painting.editor.javafx.graph :as graph]
+   [top.kzre.krro.ui.javafx.core :refer [make-component]])
   (:import
-    (javafx.scene.layout StackPane)))
+    (javafx.scene Node )))
 
 ;; ── 挂在 container.getProperties() 上的键 ──
 (def ^:private kernel-fx-prop-key  ::kernel)
@@ -52,7 +51,7 @@
 
    返回清理函数——释放本次会话注册的 hook、store、frame param。
    不涉及 kernel——kernel 的生命周期由 dispose-fn 管理。"
-  [^StackPane container frame canvas-id]
+  [^Node container frame canvas-id]
   (let [kernel  (.get (.getProperties container) kernel-fx-prop-key)
         ctx-ref (.get (.getProperties container) state-atom-fx-prop-key)
 
@@ -110,7 +109,7 @@
                            (rf/dispatch store/app-id [:canvas/set-cursor-position canvas-id ev])
                            (rf/dispatch store/app-id [:tool/dispatch-event canvas-id ev frame]))))
 
-            {:keys [^StackPane container kernel]}
+            {:keys [^Node container kernel]}
             (kernel-supplier {:on-event on-event})]
 
         (.put (.getProperties container) kernel-fx-prop-key  kernel)
@@ -118,7 +117,7 @@
         container))
 
     ;; ── init-fn：props 级资源，每次 props 变化重建 ──
-    (fn [^StackPane container _old-props new-props frame]
+    (fn [^Node container _old-props new-props frame]
       (let [canvas-id (:krro.painting/canvas-id new-props)]
         (if (nil? canvas-id)
           (fn [])
@@ -126,7 +125,7 @@
 
     ;; ── dispose-fn：卸载时释放组件级资源 ──
     :dispose-fn
-    (fn [^StackPane container]
+    (fn [^Node container]
       (when-let [kernel (.get (.getProperties container) kernel-fx-prop-key)]
         (.remove (.getProperties container) kernel-fx-prop-key)
         (.remove (.getProperties container) state-atom-fx-prop-key)

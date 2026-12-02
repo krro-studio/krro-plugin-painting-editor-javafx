@@ -80,8 +80,8 @@
           (not closed?)
           gl-canvas-ready?
           (some? last-frame)
-          (pos? image-width)
-          (pos? image-height))
+          image-width (pos? image-width)
+          image-height (pos? image-height))
       ]
     (when render-ready?
       (let [viewport-w (.getViewportW last-frame)
@@ -119,10 +119,10 @@
         (and
           (not closed?)
           gl-canvas-ready?
-          (pos? viewport-w)
-          (pos? viewport-h)
-          (pos? image-width)
-          (pos? image-height))]
+          viewport-w (pos? viewport-w)
+          viewport-h (pos? viewport-h)
+          image-width (pos? image-width)
+          image-height (pos? image-height))]
     ;; 无效的绘制状态下直接放弃
     (if render-ready?
       (let [^SerialExecutor gl-exec (.getExecutor ^GLRuntime gl-runtime)
