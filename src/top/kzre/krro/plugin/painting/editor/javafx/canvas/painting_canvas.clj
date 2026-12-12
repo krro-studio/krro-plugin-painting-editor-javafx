@@ -64,7 +64,7 @@
     (reset! ctx-ref {:canvas-id canvas-id :frame frame})
     (hook/add-hook! :krro.painting/render-canvas-hook on-render-canvas)
 
-    (rf/dispatch store/app-id  [:tool/select-tool canvas-id :brush])
+    ;(rf/dispatch store/app-id  [:tool/select-tool canvas-id :brush])
     (layer/auto-select-layer! canvas-id)
 
     (frame/set-param! frame :krro.painting/overlay-graph-context

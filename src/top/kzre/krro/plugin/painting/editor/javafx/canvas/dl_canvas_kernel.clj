@@ -44,8 +44,9 @@
         @state-atom
         viewport-w (.getWidth  main-canvas)
         viewport-h (.getHeight main-canvas)
-        image-w    (if (pos? image-width)  image-width  viewport-w)
-        image-h    (if (pos? image-height) image-height viewport-h)]
+        ;; TODO 数值保护
+        image-w    (if (and image-width (pos? image-width))  image-width  viewport-w)
+        image-h    (if (and image-height (pos? image-height)) image-height viewport-h)]
     (promise/tap
       (executor/submit!
         render-task-id scheduler layers
